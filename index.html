@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>CycleTrader</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0c0f;--bg2:#111418;--bg3:#1c2028;
+  --b1:rgba(255,255,255,.07);--b2:rgba(255,255,255,.13);
+  --tx:#e8eaf0;--mu:#5a6070;--mu2:#8a90a0;
+  --gr:#00e5a0;--gd:rgba(0,229,160,.12);
+  --rd:#ff4d6a;--rdd:rgba(255,77,106,.12);
+  --am:#ffb830;--amd:rgba(255,184,48,.12);
+  --bl:#4d9fff;
+  --fd:'Syne',sans-serif;--fm:'Space Mono',monospace;
+  --nav:62px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--tx);font-family:var(--fm);min-height:100vh;line-height:1.5;overscroll-behavior:none}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--b2);border-radius:10px}
+.shell{display:flex;min-height:100vh}
+.sidebar{width:200px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--b1);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.logo{padding:22px 18px 16px;border-bottom:1px solid var(--b1)}
+.logo-n{font-family:var(--fd);font-weight:800;font-size:17px;color:var(--gr)}
+.logo-s{font-size:10px;color:var(--mu);letter-spacing:2px;margin-top:2px}
+.snav{padding:12px 10px;flex:1}
+.ni{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;font-size:11px;color:var(--mu2);transition:all .15s;margin-bottom:2px;border:1px solid transparent;text-transform:uppercase;letter-spacing:1px;-webkit-tap-highlight-color:transparent}
+.ni:hover{background:var(--bg3);color:var(--tx)}
+.ni.on{background:var(--gd);color:var(--gr);border-color:rgba(0,229,160,.2)}
+.nic{font-size:15px;width:15px;flex-shrink:0}
+.sfoo{padding:12px 18px;border-top:1px solid var(--b1);font-size:10px;color:var(--mu);display:flex;align-items:center;gap:6px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--mu);flex-shrink:0;transition:background .3s}
+.dot.on{background:var(--gr);animation:blink 2s infinite}
+.dot.er{background:var(--rd)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.bnav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:200;background:var(--bg2);border-top:1px solid var(--b1);height:var(--nav);flex-direction:row}
+.bni{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;font-size:9px;color:var(--mu2);text-transform:uppercase;letter-spacing:.5px;border-top:2px solid transparent;transition:all .15s;-webkit-tap-highlight-color:transparent}
+.bni.on{color:var(--gr);border-top-color:var(--gr)}
+.bic{font-size:20px;line-height:1}
+.main{flex:1;overflow-x:hidden}
+.page{display:none}
+.page.on{display:block}
+.ph{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:22px 18px 14px;border-bottom:1px solid var(--b1);margin-bottom:16px}
+.pt{font-family:var(--fd);font-weight:800;font-size:22px;letter-spacing:-.5px}
+.ps{font-size:10px;color:var(--mu);margin-top:2px;letter-spacing:1px;text-transform:uppercase}
+.pc{padding:0 16px 24px}
+.bdg{display:inline-block;padding:4px 10px;border-radius:4px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
+.bgn{background:var(--gd);color:var(--gr);border:1px solid rgba(0,229,160,.25)}
+.bam{background:var(--amd);color:var(--am);border:1px solid rgba(255,184,48,.25)}
+.brd{background:var(--rdd);color:var(--rd);border:1px solid rgba(255,77,106,.25)}
+.bnr{border-radius:10px;padding:12px 16px;margin-bottom:14px;font-size:12px;line-height:1.7;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.nwarn{background:var(--amd);border:1px solid rgba(255,184,48,.2);color:var(--am)}
+.nok{background:var(--gd);border:1px solid rgba(0,229,160,.2);color:var(--gr)}
+.nerr{background:var(--rdd);border:1px solid rgba(255,77,106,.2);color:var(--rd)}
+.ninfo{background:rgba(77,159,255,.1);border:1px solid rgba(77,159,255,.2);color:var(--bl)}
+.lb{display:none;flex-wrap:wrap;align-items:center;gap:12px;background:var(--bg3);border:1px solid var(--b1);border-radius:10px;padding:13px 16px;margin-bottom:14px}
+.ldot{width:7px;height:7px;border-radius:50%;background:var(--gr);animation:blink 1.5s infinite;flex-shrink:0}
+.lpair{font-size:10px;color:var(--mu2);letter-spacing:2px}
+.lpr{font-family:var(--fd);font-size:22px;font-weight:800}
+.lch{font-size:12px;padding:3px 9px;border-radius:4px}
+.lch.up{background:var(--gd);color:var(--gr)}
+.lch.dn{background:var(--rdd);color:var(--rd)}
+.lsrc{font-size:9px;color:var(--mu);border:1px solid var(--b2);border-radius:4px;padding:2px 7px}
+.ltm{font-size:10px;color:var(--mu);margin-left:auto}
+.cards{display:grid;gap:10px;margin-bottom:14px}
+.card{background:var(--bg2);border:1px solid var(--b1);border-radius:10px;padding:14px 16px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--gr);opacity:.4}
+.card.cr::before{background:var(--rd)}
+.card.ca::before{background:var(--am)}
+.clbl{font-size:10px;color:var(--mu);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px}
+.cv{font-family:var(--fd);font-size:18px;font-weight:700}
+.cv.g{color:var(--gr)}.cv.r{color:var(--rd)}.cv.a{color:var(--am)}
+.cd{font-size:10px;color:var(--mu2);margin-top:3px}
+.pnl{background:var(--bg2);border:1px solid var(--b1);border-radius:12px;padding:16px;margin-bottom:14px}
+.ptt{font-family:var(--fd);font-size:13px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.ptt span{font-size:10px;color:var(--mu);font-weight:400;letter-spacing:1px;text-transform:uppercase;font-family:var(--fm)}
+.fcol{display:flex;flex-direction:column;gap:12px}
+.fg{display:flex;flex-direction:column;gap:6px}
+.fg label{font-size:10px;color:var(--mu);letter-spacing:1.2px;text-transform:uppercase}
+input[type=text],input[type=number],input[type=password],select,textarea{background:var(--bg3);border:1px solid var(--b2);border-radius:8px;color:var(--tx);font-family:var(--fm);font-size:13px;padding:11px 14px;outline:none;transition:border .15s;width:100%;-webkit-appearance:none}
+input:focus,select:focus,textarea:focus{border-color:var(--gr);box-shadow:0 0 0 3px rgba(0,229,160,.08)}
+select option{background:var(--bg3)}
+textarea{resize:vertical;min-height:60px}
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;background:var(--b2);border-radius:2px;outline:none;padding:0;border:none;cursor:pointer;margin-top:6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--gr);cursor:pointer}
+.rr{display:flex;align-items:center;gap:10px}
+.rv{font-size:13px;color:var(--gr);min-width:44px;text-align:right;flex-shrink:0}
+.rv.r{color:var(--rd)}.rv.a{color:var(--am)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 18px;border-radius:8px;font-family:var(--fm);font-size:11px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .15s;border:1px solid transparent;-webkit-tap-highlight-color:transparent}
+.bp{background:var(--gr);color:#000;font-weight:700}
+.bp:active{background:#00ffb3}
+.bo{background:transparent;color:var(--tx);border-color:var(--b2)}
+.bo:active{background:var(--bg3)}
+.bdd{background:transparent;color:var(--rd);border-color:rgba(255,77,106,.3)}
+.bdd:active{background:var(--rdd)}
+.bsm{padding:8px 14px;font-size:10px}
+.bfl{width:100%}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead tr{border-bottom:1px solid var(--b2)}
+th{padding:9px 10px;text-align:left;color:var(--mu);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;font-weight:400;white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid var(--b1);color:var(--tx);vertical-align:middle;white-space:nowrap}
+tbody tr:hover{background:rgba(255,255,255,.02)}
+tbody tr:last-child td{border-bottom:none}
+.tg{color:var(--gr)}.tr_{color:var(--rd)}.tm{color:var(--mu2)}
+.empty{text-align:center;padding:36px;color:var(--mu);font-size:11px;white-space:normal}
+.cw{position:relative;height:200px}
+.cbs{display:grid;gap:10px;margin-top:14px}
+.cb{background:var(--bg3);border:1px solid var(--b1);border-radius:8px;padding:12px 14px}
+.cbl_{font-size:10px;color:var(--mu);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.cbv{font-size:16px;font-weight:700;font-family:var(--fd)}
+.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;letter-spacing:1px;text-transform:uppercase}
+.tw_{background:var(--gd);color:var(--gr)}
+.tl_{background:var(--rdd);color:var(--rd)}
+.to_{background:var(--amd);color:var(--am)}
+.mov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:500;align-items:flex-end;justify-content:center}
+.mbox{background:var(--bg2);border:1px solid var(--b2);border-radius:16px 16px 0 0;padding:20px 18px 32px;width:100%;max-height:94vh;overflow-y:auto}
+.mhdl{width:40px;height:4px;background:var(--b2);border-radius:2px;margin:0 auto 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{padding:7px 14px;border-radius:20px;background:var(--bg3);border:1px solid var(--b2);cursor:pointer;font-size:11px;color:var(--mu2);transition:all .15s;-webkit-tap-highlight-color:transparent}
+.chip:hover,.chip.on{background:var(--gd);color:var(--gr);border-color:rgba(0,229,160,.3)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.rowsb{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+
+/* RESPONSIVE via JS */
+html.mob .sidebar{display:none}
+html.mob .bnav{display:flex}
+html.mob .main{padding-bottom:var(--nav)}
+html.mob .cards{grid-template-columns:1fr 1fr}
+html.mob .cbs{grid-template-columns:1fr 1fr}
+html.tab .sidebar{display:none}
+html.tab .bnav{display:flex}
+html.tab .main{padding-bottom:var(--nav)}
+html.tab .cards{grid-template-columns:1fr 1fr}
+html.tab .cbs{grid-template-columns:repeat(3,1fr)}
+html.tab .g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+html.tab .fg2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+html.tab .fg2 .full{grid-column:1/-1}
+html.tab .mov{align-items:center}
+html.tab .mbox{border-radius:16px;max-width:520px}
+html.tab .mhdl{display:none}
+html.desk .sidebar{display:flex}
+html.desk .bnav{display:none!important}
+html.desk .main{padding-bottom:0}
+html.desk .cards{grid-template-columns:repeat(4,1fr)}
+html.desk .cbs{grid-template-columns:repeat(3,1fr)}
+html.desk .g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+html.desk .fg2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+html.desk .fg2 .full{grid-column:1/-1}
+html.desk .pc{padding:0 28px 28px}
+html.desk .ph{padding:28px 28px 16px}
+html.desk .mov{align-items:center}
+html.desk .mbox{border-radius:16px;max-width:540px}
+html.desk .mhdl{display:none}
+html.desk .pt{font-size:26px}
+html.desk .cw{height:220px}
+html.desk table{min-width:0}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-n">CycleTrader</div>
+    <div class="logo-s" id="logo-par">0G/USDC</div>
+  </div>
+  <nav class="snav">
+    <div class="ni on" id="nav-dash"  onclick="go('dash')"> <span class="nic">◈</span><span>Dashboard</span></div>
+    <div class="ni"    id="nav-sim"   onclick="go('sim')">  <span class="nic">⟳</span><span>Simulador</span></div>
+    <div class="ni"    id="nav-diary" onclick="go('diary')"><span class="nic">◻</span><span>Diário</span></div>
+    <div class="ni"    id="nav-par"   onclick="go('par')">  <span class="nic">⇄</span><span>Trocar Par</span></div>
+    <div class="ni"    id="nav-cfg"   onclick="go('cfg')">  <span class="nic">◆</span><span>Config</span></div>
+  </nav>
+  <div class="sfoo"><div class="dot" id="dot"></div><span id="sst">BUSCANDO...</span></div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- DASHBOARD -->
+  <div class="page on" id="page-dash">
+    <div class="ph">
+      <div><div class="pt">Dashboard</div><div class="ps">Tempo real</div></div>
+      <span class="bdg bgn" id="bdg-par">0G/USDC</span>
+    </div>
+    <div class="pc">
+      <div id="bnr" class="bnr nwarn">⟳ Conectando à Binance...</div>
+      <div class="lb" id="lb">
+        <div class="ldot"></div>
+        <div class="lpair" id="lb-par">0G/USDC</div>
+        <div class="lpr"   id="lb-pr">—</div>
+        <div class="lch"   id="lb-ch">—</div>
+        <div class="lsrc"  id="lb-src">BINANCE</div>
+        <div class="ltm"   id="lb-tm">—</div>
+      </div>
+      <div class="cards" id="mcards" style="display:none;grid-template-columns:1fr 1fr 1fr">
+        <div class="card"><div class="clbl">Preço</div><div class="cv g" id="mc-pr">—</div></div>
+        <div class="card"><div class="clbl">Variação 24h</div><div class="cv" id="mc-ch">—</div></div>
+        <div class="card ca"><div class="clbl">High 24h</div><div class="cv a" id="mc-hi">—</div></div>
+      </div>
+      <div class="cards">
+        <div class="card">   <div class="clbl">Capital</div>     <div class="cv g" id="dc-cap">$18.00</div><div class="cd" id="dc-capd">inicial</div></div>
+        <div class="card">   <div class="clbl">Lucro</div>       <div class="cv g" id="dc-pnl">$0.00</div> <div class="cd" id="dc-pp">0%</div></div>
+        <div class="card cr"><div class="clbl">Maior perda</div> <div class="cv r" id="dc-ml">$0.00</div>  <div class="cd">pior op</div></div>
+        <div class="card ca"><div class="clbl">Win rate</div>    <div class="cv a" id="dc-wr">—</div>     <div class="cd" id="dc-cnt">0 ops</div></div>
+      </div>
+      <div class="g2">
+        <div class="pnl"><div class="ptt">Capital</div><div class="cw"><canvas id="cCap"></canvas></div></div>
+        <div class="pnl"><div class="ptt">Win / Loss</div><div class="cw"><canvas id="cWL"></canvas></div></div>
+      </div>
+      <div class="pnl">
+        <div class="ptt">Últimas operações</div>
+        <div class="tw"><table>
+          <thead><tr><th>#</th><th>Par</th><th>Entrada</th><th>Saída</th><th>Qtd</th><th>P&L</th><th>Status</th><th>Data</th></tr></thead>
+          <tbody id="dt-body"><tr><td colspan="8" class="empty">Nenhuma operação ainda.</td></tr></tbody>
+        </table></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIMULADOR -->
+  <div class="page" id="page-sim">
+    <div class="ph">
+      <div><div class="pt">Simulador</div><div class="ps">Ciclos de reinvestimento</div></div>
+      <button class="btn bo bsm" id="btn-live" onclick="useLive()" style="display:none;">↻ Ao vivo</button>
+    </div>
+    <div class="pc">
+      <div class="g2">
+        <div class="pnl">
+          <div class="ptt">Parâmetros</div>
+          <div class="fcol">
+            <div class="fg2">
+              <div class="fg"><label>Capital (USDC)</label><input type="number" id="sc" value="18" min="1" step="0.01" oninput="simCalc()"></div>
+              <div class="fg">
+                <label>Preço entrada <span id="slbl" style="color:var(--gr);font-size:9px;"></span></label>
+                <input type="number" id="se" value="0.568" step="0.000001" oninput="simCalc()">
+              </div>
+            </div>
+            <div class="fg"><label>Alvo por ciclo</label><div class="rr"><input type="range" id="sa" min="1" max="50" value="5" oninput="simCalc()"><span class="rv" id="sav">5%</span></div></div>
+            <div class="fg"><label>Stop loss</label><div class="rr"><input type="range" id="ss" min="1" max="30" value="3" oninput="simCalc()"><span class="rv r" id="ssv">3%</span></div></div>
+            <div class="fg"><label>Ciclos</label><div class="rr"><input type="range" id="sn" min="1" max="50" value="10" oninput="simCalc()"><span class="rv a" id="snv">10</span></div></div>
+            <div class="fg"><label>Taxa Binance</label><div class="rr"><input type="range" id="st" min="0" max="100" value="10" oninput="simCalc()"><span class="rv" id="stv">0.10%</span></div></div>
+          </div>
+          <div class="cbs">
+            <div class="cb"><div class="cbl_">Capital final</div><div class="cbv" style="color:var(--gr)" id="rf">—</div></div>
+            <div class="cb"><div class="cbl_">Lucro</div><div class="cbv" style="color:var(--gr)" id="rl">—</div></div>
+            <div class="cb"><div class="cbl_">P/ dobrar</div><div class="cbv" style="color:var(--am)" id="rdb">—</div></div>
+            <div class="cb"><div class="cbl_">Take profit</div><div class="cbv" style="color:var(--gr)" id="rtp">—</div></div>
+            <div class="cb"><div class="cbl_">Stop loss</div><div class="cbv" style="color:var(--rd)" id="rsl">—</div></div>
+            <div class="cb"><div class="cbl_">Qtd token</div><div class="cbv" id="rq">—</div></div>
+          </div>
+        </div>
+        <div class="pnl"><div class="ptt">Crescimento</div><div class="cw" style="height:260px"><canvas id="cSim"></canvas></div></div>
+      </div>
+      <div class="pnl">
+        <div class="ptt">Tabela de ciclos</div>
+        <div class="tw"><table>
+          <thead><tr><th>Ciclo</th><th>Capital</th><th>Qtd</th><th>Take profit</th><th>Stop loss</th><th>Lucro</th><th>Após</th></tr></thead>
+          <tbody id="st-body"></tbody>
+        </table></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIÁRIO -->
+  <div class="page" id="page-diary">
+    <div class="ph">
+      <div><div class="pt">Diário</div><div class="ps">Registre seus trades</div></div>
+      <button class="btn bp bsm" onclick="openModal()">+ Nova op</button>
+    </div>
+    <div class="pc">
+      <div class="cards" style="grid-template-columns:1fr 1fr 1fr">
+        <div class="card"><div class="clbl">Total</div><div class="cv" id="dy-tot">0</div></div>
+        <div class="card"><div class="clbl">W / L</div><div class="cv" id="dy-wl">0/0</div></div>
+        <div class="card"><div class="clbl">P&L</div><div class="cv" id="dy-pnl">$0.00</div></div>
+      </div>
+      <div class="pnl">
+        <div class="tw"><table>
+          <thead><tr><th>#</th><th>Par</th><th>Data</th><th>Entrada</th><th>Saída</th><th>Qtd</th><th>P&L</th><th>Status</th><th>Nota</th><th></th></tr></thead>
+          <tbody id="dy-body"><tr><td colspan="10" class="empty">Nenhuma operação ainda.<br>Clique em "+ Nova op".</td></tr></tbody>
+        </table></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TROCAR PAR -->
+  <div class="page" id="page-par">
+    <div class="ph"><div><div class="pt">Trocar Par</div><div class="ps">Selecione o mercado</div></div></div>
+    <div class="pc">
+      <div class="pnl">
+        <div class="ptt">Pares populares</div>
+        <div class="chips">
+          <div class="chip on"  onclick="setPar('0GUSDC','0G/USDC',this)">0G/USDC</div>
+          <div class="chip"     onclick="setPar('BTCUSDC','BTC/USDC',this)">BTC/USDC</div>
+          <div class="chip"     onclick="setPar('ETHUSDC','ETH/USDC',this)">ETH/USDC</div>
+          <div class="chip"     onclick="setPar('SOLUSDC','SOL/USDC',this)">SOL/USDC</div>
+          <div class="chip"     onclick="setPar('BNBUSDC','BNB/USDC',this)">BNB/USDC</div>
+          <div class="chip"     onclick="setPar('XRPUSDC','XRP/USDC',this)">XRP/USDC</div>
+          <div class="chip"     onclick="setPar('DOGEUSDC','DOGE/USDC',this)">DOGE/USDC</div>
+          <div class="chip"     onclick="setPar('ADAUSDC','ADA/USDC',this)">ADA/USDC</div>
+          <div class="chip"     onclick="setPar('DOTUSDC','DOT/USDC',this)">DOT/USDC</div>
+          <div class="chip"     onclick="setPar('AVAXUSDC','AVAX/USDC',this)">AVAX/USDC</div>
+          <div class="chip"     onclick="setPar('LTCUSDC','LTC/USDC',this)">LTC/USDC</div>
+          <div class="chip"     onclick="setPar('LINKUSDC','LINK/USDC',this)">LINK/USDC</div>
+          <div class="chip"     onclick="setPar('UNIUSDC','UNI/USDC',this)">UNI/USDC</div>
+          <div class="chip"     onclick="setPar('ATOMUSDC','ATOM/USDC',this)">ATOM/USDC</div>
+          <div class="chip"     onclick="setPar('MATICUSDC','MATIC/USDC',this)">MATIC/USDC</div>
+        </div>
+      </div>
+      <div class="pnl">
+        <div class="ptt">Par personalizado</div>
+        <div class="fcol">
+          <div class="fg"><label>Símbolo Binance (ex: BTCUSDC)</label>
+            <input type="text" id="par-sym" placeholder="BTCUSDC" oninput="this.value=this.value.toUpperCase()">
+          </div>
+          <div class="fg"><label>Nome exibição (ex: BTC/USDC)</label>
+            <input type="text" id="par-name" placeholder="BTC/USDC">
+          </div>
+          <button class="btn bp" onclick="setParCustom()">⇄ Usar este par</button>
+          <div id="par-fb" style="font-size:12px;color:var(--mu2);"></div>
+        </div>
+      </div>
+      <div class="pnl">
+        <div class="ptt">Par atual</div>
+        <div class="row">
+          <span class="bdg bgn" style="font-size:14px;padding:8px 18px;" id="par-atual">0G/USDC</span>
+          <span style="font-size:12px;color:var(--mu2);">Preço: <strong style="color:var(--gr)" id="par-pr">—</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIG -->
+  <div class="page" id="page-cfg">
+    <div class="ph">
+      <div><div class="pt">Config</div><div class="ps">Credenciais e fonte</div></div>
+      <span id="cfg-bdg" class="bdg bam">Offline</span>
+    </div>
+    <div class="pc">
+
+      <!-- STATUS BINANCE -->
+      <div class="pnl">
+        <div class="ptt">Status da conexão Binance</div>
+        <div id="src-status" class="bnr nwarn">⟳ Verificando...</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
+          <button class="btn bo bsm" onclick="fetchPrice()">↻ Reconectar</button>
+        </div>
+      </div>
+
+      <!-- CREDENCIAIS -->
+      <div class="pnl">
+        <div class="ptt">Credenciais Binance <span>salvas no navegador</span></div>
+        <div class="bnr ninfo" style="font-size:11px;margin-bottom:14px;">
+          ℹ Com HTML puro, credenciais ficam salvas localmente e são usadas como referência.<br>
+          O <strong>preço ao vivo</strong> vem da API pública da Binance — não precisa de credenciais.
+        </div>
+        <div class="fcol">
+          <div class="fg"><label>API Key</label><input type="password" id="akey" placeholder="Cole sua API Key"></div>
+          <div class="fg"><label>API Secret</label><input type="password" id="asec" placeholder="Cole seu API Secret"></div>
+        </div>
+        <div class="row" style="margin-top:14px;">
+          <button class="btn bp" onclick="salvar()">Salvar</button>
+          <button class="btn bo" onclick="limpar()">✕ Limpar</button>
+        </div>
+        <div id="cred-fb" style="margin-top:10px;font-size:12px;color:var(--mu2);line-height:1.7;"></div>
+      </div>
+
+      <!-- AVISO CORS -->
+      <div class="pnl">
+        <div class="ptt">Por que a Binance às vezes falha?</div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;gap:12px;"><span style="color:var(--rd);flex-shrink:0;">✕</span><span style="font-size:12px;color:var(--mu2);line-height:1.7;">Alguns navegadores e redes bloqueiam chamadas diretas à Binance por segurança (<strong style="color:var(--tx)">CORS</strong>). Isso não tem relação com suas credenciais.</span></div>
+          <div style="display:flex;gap:12px;"><span style="color:var(--gr);flex-shrink:0;">✓</span><span style="font-size:12px;color:var(--mu2);line-height:1.7;">O sistema tenta a <strong style="color:var(--tx)">Binance primeiro</strong>. Se falhar, cai automaticamente para o <strong style="color:var(--tx)">CoinGecko</strong> como backup.</span></div>
+          <div style="display:flex;gap:12px;"><span style="color:var(--am);flex-shrink:0;">⚠</span><span style="font-size:12px;color:var(--mu2);line-height:1.7;">Para saldo real e ordens, é necessário o backend Python rodando localmente.</span></div>
+          <div style="display:flex;gap:12px;"><span style="color:var(--rd);flex-shrink:0;">✕</span><span style="font-size:12px;color:var(--mu2);line-height:1.7;">Nunca ative permissão de <strong style="color:var(--rd)">saque</strong> na sua API key.</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<!-- BOTTOM NAV -->
+<nav class="bnav" id="bnav">
+  <div class="bni on" id="bn-dash"  onclick="go('dash')"> <span class="bic">◈</span>Dash</div>
+  <div class="bni"    id="bn-sim"   onclick="go('sim')">  <span class="bic">⟳</span>Sim</div>
+  <div class="bni"    id="bn-diary" onclick="go('diary')"><span class="bic">◻</span>Diário</div>
+  <div class="bni"    id="bn-par"   onclick="go('par')">  <span class="bic">⇄</span>Par</div>
+  <div class="bni"    id="bn-cfg"   onclick="go('cfg')">  <span class="bic">◆</span>Config</div>
+</nav>
+</div>
+
+<!-- MODAL -->
+<div class="mov" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="mbox">
+    <div class="mhdl"></div>
+    <div class="rowsb" style="margin-bottom:16px;">
+      <span style="font-family:var(--fd);font-size:16px;font-weight:700;">Nova operação</span>
+      <button class="btn bo bsm" onclick="closeModal()">✕</button>
+    </div>
+    <div class="fcol">
+      <div class="fg2">
+        <div class="fg"><label>Par</label><input type="text" id="mp" value="0G/USDC"></div>
+        <div class="fg"><label>Data</label><input type="text" id="md"></div>
+        <div class="fg"><label>Entrada</label><input type="number" id="me" step="0.000001" placeholder="0.000000"></div>
+        <div class="fg"><label>Saída</label><input type="number" id="mx" step="0.000001" placeholder="0.000000"></div>
+        <div class="fg"><label>Quantidade</label><input type="number" id="mq" step="0.01" placeholder="ex: 31.69"></div>
+        <div class="fg"><label>Status</label>
+          <select id="ms">
+            <option value="win">Win ✓ (alvo atingido)</option>
+            <option value="loss">Loss ✗ (stop ativado)</option>
+            <option value="open">Em aberto</option>
+          </select>
+        </div>
+        <div class="fg full"><label>Nota</label><textarea id="mn" placeholder="ex: entrada no suporte..."></textarea></div>
+      </div>
+    </div>
+    <button class="btn bp bfl" onclick="saveTrade()" style="margin-top:16px;">Salvar operação</button>
+  </div>
+</div>
+
+<script>
+// ══ LAYOUT ══
+function lay(){
+  const w=window.innerWidth,h=document.documentElement;
+  h.classList.remove('mob','tab','desk');
+  if(w>=960)h.classList.add('desk');
+  else if(w>=600)h.classList.add('tab');
+  else h.classList.add('mob');
+}
+lay();
+window.addEventListener('resize',lay);
+
+// ══ STATE ══
+let trades = JSON.parse(localStorage.getItem('ct_t')||'[]');
+let SYM    = localStorage.getItem('ct_sym') ||'0GUSDC';
+let NAME   = localStorage.getItem('ct_nm')  ||'0G/USDC';
+let livePrice=null, timer=null;
+let cSim=null,cCap=null,cWL=null;
+
+// ══ BOOT ══
+(async()=>{
+  const k=localStorage.getItem('ct_k'),s=localStorage.getItem('ct_s');
+  if(k)document.getElementById('akey').value=k;
+  if(s)document.getElementById('asec').value=s;
+  if(k)document.getElementById('cred-fb').innerHTML='<span style="color:var(--gr)">✓ Credenciais carregadas.</span>';
+  syncParUI();
+  simCalc();renderDash();renderDiary();
+  await fetchPrice();
+  timer=setInterval(fetchPrice,15000);
+})();
+
+// ══ NAV ══
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  ['nav-','bn-'].forEach(p=>{
+    document.querySelectorAll('[id^="'+p+'"]').forEach(n=>n.classList.remove('on'));
+    document.getElementById(p+id)?.classList.add('on');
+  });
+  document.getElementById('page-'+id).classList.add('on');
+  window.scrollTo(0,0);
+  if(id==='dash')renderDash();
+  if(id==='sim')simCalc();
+  if(id==='diary')renderDiary();
+}
+
+// ══ PAR ══
+function setPar(sym,name,el){
+  SYM=sym;NAME=name;
+  localStorage.setItem('ct_sym',sym);
+  localStorage.setItem('ct_nm',name);
+  syncParUI();
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  if(el)el.classList.add('on');
+  fetchPrice();
+  setTimeout(()=>go('dash'),600);
+}
+function setParCustom(){
+  const sym=document.getElementById('par-sym').value.trim();
+  const name=document.getElementById('par-name').value.trim()||sym;
+  if(!sym){document.getElementById('par-fb').innerHTML='<span style="color:var(--rd)">Digite o símbolo.</span>';return;}
+  setPar(sym,name,null);
+  document.getElementById('par-fb').innerHTML='<span style="color:var(--gr)">✓ Par trocado para '+name+'</span>';
+}
+function syncParUI(){
+  ['logo-par','bdg-par','lb-par','par-atual','mp'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.textContent=NAME;
+  });
+}
+
+// ══ PRICE — BINANCE PRIMEIRO, COINGECKO FALLBACK ══
+const CG_MAP={
+  '0GUSDC':'0g-protocol','0GUSDT':'0g-protocol',
+  'BTCUSDC':'bitcoin','BTCUSDT':'bitcoin',
+  'ETHUSDC':'ethereum','ETHUSDT':'ethereum',
+  'SOLUSDC':'solana','SOLUSDT':'solana',
+  'BNBUSDC':'binancecoin','BNBUSDT':'binancecoin',
+  'XRPUSDC':'ripple','XRPUSDT':'ripple',
+  'DOGEUSDC':'dogecoin','DOGEUSDT':'dogecoin',
+  'ADAUSDC':'cardano','ADAUSDT':'cardano',
+  'DOTUSDC':'polkadot','DOTUSDT':'polkadot',
+  'AVAXUSDC':'avalanche-2','AVAXUSDT':'avalanche-2',
+  'LTCUSDC':'litecoin','LTCUSDT':'litecoin',
+  'LINKUSDC':'chainlink','LINKUSDT':'chainlink',
+  'UNIUSDC':'uniswap','UNIUSDT':'uniswap',
+  'ATOMUSDC':'cosmos','ATOMUSDT':'cosmos',
+  'MATICUSDC':'matic-network','MATICUSDT':'matic-network',
+};
+
+async function fetchPrice(){
+  // ── 1. Binance API pública (sem autenticação) ──
+  try{
+    const r=await fetch(
+      `https://api.binance.com/api/v3/ticker/24hr?symbol=${SYM}`,
+      {signal:AbortSignal.timeout(7000)}
+    );
+    if(r.ok){
+      const d=await r.json();
+      const p=parseFloat(d.lastPrice);
+      if(p>0){
+        updateUI({price:p,chg:parseFloat(d.priceChangePercent),high:parseFloat(d.highPrice),low:parseFloat(d.lowPrice),vol:parseFloat(d.volume),src:'BINANCE'});
+        return;
+      }
+    }
+  }catch(_){}
+
+  // ── 2. CoinGecko fallback ──
+  try{
+    const cgId=CG_MAP[SYM];
+    if(cgId){
+      const r=await fetch(
+        `https://api.coingecko.com/api/v3/simple/price?ids=${cgId}&vs_currencies=usd&include_24hr_change=true&include_24hr_vol=true`,
+        {signal:AbortSignal.timeout(10000)}
+      );
+      if(r.ok){
+        const d=await r.json(),c=d[cgId];
+        if(c&&c.usd>0){
+          updateUI({price:c.usd,chg:c.usd_24h_change||0,high:null,low:null,vol:null,src:'COINGECKO'});
+          return;
+        }
+      }
+    }
+  }catch(_){}
+
+  // ── 3. Falhou tudo ──
+  setDot(false,true);
+  setB('nerr','✕ Sem dados. Verifique sua conexão ou troque o par.');
+  setSrcStatus('nerr','✕ Binance e CoinGecko inacessíveis. Verifique sua internet.');
+}
+
+function dp(p){return p<1?6:p<100?4:2;}
+
+function updateUI({price,chg,high,low,vol,src}){
+  livePrice=price;
+  const c=chg||0,d=dp(price),fmt=v=>v!=null?'$'+v.toFixed(d):'—';
+
+  // Live bar
+  document.getElementById('lb-pr').textContent=fmt(price);
+  const ce=document.getElementById('lb-ch');
+  ce.textContent=(c>=0?'+':'')+c.toFixed(2)+'%';
+  ce.className='lch '+(c>=0?'up':'dn');
+  document.getElementById('lb-src').textContent=src;
+  document.getElementById('lb-tm').textContent=new Date().toLocaleTimeString('pt-BR');
+  document.getElementById('lb').style.display='flex';
+
+  // Stat cards
+  document.getElementById('mc-pr').textContent=fmt(price);
+  document.getElementById('mc-ch').textContent=(c>=0?'+':'')+c.toFixed(2)+'%';
+  document.getElementById('mc-ch').style.color=c>=0?'var(--gr)':'var(--rd)';
+  document.getElementById('mc-hi').textContent=high?fmt(high):'—';
+  document.getElementById('mcards').style.display='grid';
+
+  // Par page
+  document.getElementById('par-pr').textContent=fmt(price);
+
+  // Sim
+  document.getElementById('slbl').textContent='● AO VIVO';
+  document.getElementById('btn-live').style.display='inline-flex';
+
+  // Status
+  setDot(true,false);
+  setB('nok','✓ <strong>'+fmt(price)+'</strong> · '+NAME+' · via '+src+' · atualiza 15s');
+  setSrcStatus('nok','✓ '+src+' conectado — '+fmt(price));
+  document.getElementById('cfg-bdg').className='bdg bgn';
+  document.getElementById('cfg-bdg').textContent='Online';
+}
+
+function setB(cls,html){const b=document.getElementById('bnr');b.className='bnr '+cls;b.innerHTML=html;}
+function setSrcStatus(cls,html){const b=document.getElementById('src-status');b.className='bnr '+cls;b.innerHTML=html;}
+function setDot(on,er){
+  const d=document.getElementById('dot'),t=document.getElementById('sst');
+  d.className='dot'+(on?' on':er?' er':'');
+  t.textContent=on?'AO VIVO':er?'ERRO':'OFFLINE';
+}
+function useLive(){
+  if(!livePrice)return;
+  document.getElementById('se').value=livePrice.toFixed(dp(livePrice));
+  simCalc();go('sim');
+}
+
+// ══ CREDENCIAIS ══
+function salvar(){
+  const k=document.getElementById('akey').value.trim();
+  const s=document.getElementById('asec').value.trim();
+  if(!k||!s){document.getElementById('cred-fb').innerHTML='<span style="color:var(--rd)">Preencha os dois campos.</span>';return;}
+  localStorage.setItem('ct_k',k);localStorage.setItem('ct_s',s);
+  document.getElementById('cred-fb').innerHTML='<span style="color:var(--gr)">✓ Salvas localmente no navegador.</span>';
+}
+function limpar(){
+  localStorage.removeItem('ct_k');localStorage.removeItem('ct_s');
+  document.getElementById('akey').value='';document.getElementById('asec').value='';
+  document.getElementById('cred-fb').innerHTML='<span style="color:var(--mu2)">Removidas.</span>';
+}
+
+// ══ SIMULATOR ══
+function simCalc(){
+  const cap=parseFloat(document.getElementById('sc').value)||18;
+  const ent=parseFloat(document.getElementById('se').value)||0.568;
+  const alv=+document.getElementById('sa').value;
+  const stp=+document.getElementById('ss').value;
+  const cyc=+document.getElementById('sn').value;
+  const tax=+document.getElementById('st').value/10000;
+  document.getElementById('sav').textContent=alv+'%';
+  document.getElementById('ssv').textContent=stp+'%';
+  document.getElementById('snv').textContent=cyc;
+  document.getElementById('stv').textContent=(tax*100).toFixed(2)+'%';
+  const d=dp(ent);
+  const tp=ent*(1+alv/100),sl=ent*(1-stp/100),qty=(cap/ent)*(1-tax);
+  document.getElementById('rtp').textContent='$'+tp.toFixed(d);
+  document.getElementById('rsl').textContent='$'+sl.toFixed(d);
+  document.getElementById('rq').textContent=qty.toFixed(2)+' '+SYM.replace('USDC','').replace('USDT','');
+  const lbs=['Início'],dat=[cap];let cur=cap,dbr=null;const rows=[];
+  for(let i=1;i<=cyc;i++){
+    const q=(cur/ent)*(1-tax),lu=(q*tp*(1-tax))-cur,prev=cur;
+    cur+=lu;lbs.push('C'+i);dat.push(+cur.toFixed(4));
+    if(!dbr&&cur>=cap*2)dbr=i;
+    rows.push(`<tr><td>${i}</td><td>$${prev.toFixed(2)}</td><td>${((prev/ent)*(1-tax)).toFixed(2)}</td><td class="tg">$${tp.toFixed(d)}</td><td class="tr_">$${sl.toFixed(d)}</td><td class="tg">+$${lu.toFixed(4)}</td><td>$${cur.toFixed(2)}</td></tr>`);
+  }
+  document.getElementById('rf').textContent='$'+cur.toFixed(2);
+  document.getElementById('rl').textContent='+$'+(cur-cap).toFixed(2);
+  document.getElementById('rdb').textContent=dbr?dbr+' ciclos':'>'+cyc;
+  document.getElementById('st-body').innerHTML=rows.join('');
+  if(cSim)cSim.destroy();
+  cSim=mkLine('cSim',lbs,dat,'#00e5a0',260);
+}
+
+// ══ DIARY ══
+function openModal(){
+  document.getElementById('modal').style.display='flex';
+  document.getElementById('md').value=new Date().toLocaleDateString('pt-BR');
+  document.getElementById('mp').value=NAME;
+  if(livePrice)document.getElementById('me').value=livePrice.toFixed(dp(livePrice));
+}
+function closeModal(){document.getElementById('modal').style.display='none';}
+function saveTrade(){
+  const e=parseFloat(document.getElementById('me').value);
+  const x=parseFloat(document.getElementById('mx').value)||0;
+  const q=parseFloat(document.getElementById('mq').value)||0;
+  const st=document.getElementById('ms').value;
+  if(!e||!q){alert('Preencha entrada e quantidade.');return;}
+  trades.push({id:Date.now(),par:document.getElementById('mp').value||NAME,data:document.getElementById('md').value,entry:e,exit:x,qty:q,status:st,pnl:st==='open'?0:(x-e)*q,note:document.getElementById('mn').value});
+  persist();closeModal();renderDiary();renderDash();
+}
+function delTrade(id){trades=trades.filter(t=>t.id!==id);persist();renderDiary();renderDash();}
+function persist(){localStorage.setItem('ct_t',JSON.stringify(trades));}
+
+function renderDiary(){
+  const w=trades.filter(t=>t.status==='win').length,l=trades.filter(t=>t.status==='loss').length;
+  const p=trades.reduce((a,t)=>a+t.pnl,0);
+  document.getElementById('dy-tot').textContent=trades.length;
+  document.getElementById('dy-wl').textContent=w+'/'+l;
+  const pe=document.getElementById('dy-pnl');
+  pe.textContent=(p>=0?'+$':'-$')+Math.abs(p).toFixed(4);pe.style.color=p>=0?'var(--gr)':'var(--rd)';
+  if(!trades.length){document.getElementById('dy-body').innerHTML='<tr><td colspan="10" class="empty">Nenhuma operação ainda.</td></tr>';return;}
+  document.getElementById('dy-body').innerHTML=[...trades].reverse().map((t,i)=>{
+    const pc=t.pnl>0?'tg':t.pnl<0?'tr_':'tm';
+    const ps=t.status==='open'?'—':(t.pnl>=0?'+':'')+('$'+t.pnl.toFixed(4));
+    const tg=t.status==='win'?'<span class="tag tw_">Win</span>':t.status==='loss'?'<span class="tag tl_">Loss</span>':'<span class="tag to_">Aberto</span>';
+    const d=dp(t.entry);
+    return`<tr><td class="tm">${trades.length-i}</td><td>${t.par}</td><td class="tm">${t.data}</td><td>$${t.entry.toFixed(d)}</td><td>${t.exit?'$'+t.exit.toFixed(d):'—'}</td><td>${t.qty.toFixed(2)}</td><td class="${pc}">${ps}</td><td>${tg}</td><td class="tm" style="max-width:90px;overflow:hidden;text-overflow:ellipsis;" title="${t.note}">${t.note||'—'}</td><td><button class="btn bdd bsm" onclick="delTrade(${t.id})">✕</button></td></tr>`;
+  }).join('');
+}
+
+// ══ DASHBOARD ══
+function renderDash(){
+  const CI=18,p=trades.reduce((a,t)=>a+t.pnl,0),ca=CI+p;
+  const w=trades.filter(t=>t.status==='win').length,l=trades.filter(t=>t.status==='loss').length;
+  const ml=trades.filter(t=>t.pnl<0).reduce((a,t)=>Math.min(a,t.pnl),0);
+  document.getElementById('dc-cap').textContent='$'+ca.toFixed(2);
+  document.getElementById('dc-capd').textContent=ca>CI?'+$'+(ca-CI).toFixed(4)+' vs inicial':'inicial';
+  document.getElementById('dc-pnl').textContent=(p>=0?'+':'')+('$'+p.toFixed(4));
+  document.getElementById('dc-pp').textContent=((p/CI)*100).toFixed(2)+'%';
+  document.getElementById('dc-ml').textContent=ml<0?'-$'+Math.abs(ml).toFixed(4):'$0.00';
+  document.getElementById('dc-wr').textContent=trades.length?((w/(w+l||1))*100).toFixed(0)+'%':'—';
+  document.getElementById('dc-cnt').textContent=trades.length+' ops';
+  document.getElementById('dt-body').innerHTML=!trades.length
+    ?'<tr><td colspan="8" class="empty">Nenhuma operação ainda.</td></tr>'
+    :[...trades].reverse().slice(0,8).map((t,i)=>{
+        const pc=t.pnl>0?'tg':t.pnl<0?'tr_':'';
+        const ps=t.status==='open'?'—':(t.pnl>=0?'+':'')+('$'+t.pnl.toFixed(4));
+        const tg=t.status==='win'?'<span class="tag tw_">Win</span>':t.status==='loss'?'<span class="tag tl_">Loss</span>':'<span class="tag to_">Aberto</span>';
+        const d=dp(t.entry);
+        return`<tr><td class="tm">${trades.length-i}</td><td>${t.par}</td><td>$${t.entry.toFixed(d)}</td><td>${t.exit?'$'+t.exit.toFixed(d):'—'}</td><td>${t.qty.toFixed(2)}</td><td class="${pc}">${ps}</td><td>${tg}</td><td class="tm">${t.data}</td></tr>`;
+      }).join('');
+  const lbs=['Início',...trades.map((_,i)=>'Op'+(i+1))];
+  const dat=[CI];let run=CI;trades.forEach(t=>{run+=t.pnl;dat.push(+run.toFixed(4));});
+  if(cCap)cCap.destroy();cCap=mkLine('cCap',lbs,dat,'#00e5a0');
+  if(cWL)cWL.destroy();
+  const op=trades.filter(t=>t.status==='open').length;
+  cWL=new Chart(document.getElementById('cWL'),{
+    type:'doughnut',
+    data:{labels:['Wins','Losses','Aberto'],datasets:[{data:[w,l,op],backgroundColor:['rgba(0,229,160,.75)','rgba(255,77,106,.75)','rgba(255,184,48,.5)'],borderColor:['#00e5a0','#ff4d6a','#ffb830'],borderWidth:1}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#8a90a0',font:{size:11},padding:12}}}}
+  });
+}
+
+// ══ CHART ══
+function mkLine(id,labels,data,color,h=200){
+  return new Chart(document.getElementById(id),{
+    type:'line',
+    data:{labels,datasets:[{data,borderColor:color,backgroundColor:color+'22',borderWidth:2,pointRadius:data.length<=22?4:2,fill:true,tension:0.4}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' $'+c.parsed.y.toFixed(4)}}},
+      scales:{
+        y:{ticks:{callback:v=>'$'+v.toFixed(2),font:{size:10},color:'#5a6070'},grid:{color:'rgba(255,255,255,0.04)'}},
+        x:{ticks:{font:{size:10},color:'#5a6070',maxTicksLimit:8},grid:{display:false}}
+      }
+    }
+  });
+}
+</script>
+</body>
+</html>
